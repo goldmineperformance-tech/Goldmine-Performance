@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#D4A017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Goldmine QB">
+<meta name="description" content="Goldmine Performance QB Training App — Radar, Motion Analysis, AI Coaching">
+<title>Goldmine QB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --gold:#D4A017;--g2:#F0C040;--g3:#A07810;
+  --bg:#06080A;--s1:#0D1008;--c1:#131A0E;--c2:#192212;
+  --br:#1E2D18;--tx:#ECF0EA;--mu:#607050;--di:#2A3820;
+  --grn:#22C95A;--red:#F04040;--blu:#2E8FE8;--org:#F08020;--pur:#9060E8;--cyn:#10C8A8;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;background:var(--bg);}
+body{background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;min-height:100vh;max-width:480px;margin:0 auto;position:relative;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--br);padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:21px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;}
+.logo em{color:var(--tx);font-style:normal;}
+.live-pill{display:flex;align-items:center;gap:5px;background:#0a1a04;border:1px solid var(--grn);border-radius:20px;padding:5px 12px;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--grn);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.15;}}
+.lpill-txt{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--grn);}
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--br);overflow-x:auto;position:sticky;top:49px;z-index:99;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:13px 14px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+.body{padding:14px 14px 80px;}
+.sec{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--mu);margin:0 0 9px;}
+.card{background:var(--c1);border:1px solid var(--br);border-radius:14px;padding:15px;margin-bottom:10px;}
+.mono{font-family:'Share Tech Mono',monospace;}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.5px;}
+.gbtn{width:100%;padding:15px;border-radius:12px;border:none;background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.gbtn:hover{background:var(--g2);}
+.gbtn:active{transform:scale(.97);}
+.obtn{width:100%;padding:12px;border-radius:12px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;cursor:pointer;transition:all .2s;margin-top:8px;}
+.obtn:hover{border-color:var(--gold);color:var(--gold);}
+.row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--br);}
+.row:last-child{border-bottom:none;padding-bottom:0;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.au{animation:fadeUp .25s ease;}
+.pg{display:none;}
+.pg.on{display:block;}
+
+/* install banner */
+#install-banner{display:none;background:#1a1200;border-bottom:2px solid var(--gold);padding:10px 16px;align-items:center;gap:10px;}
+#install-banner.show{display:flex;}
+#install-banner p{font-size:12px;color:var(--tx);flex:1;line-height:1.4;}
+#install-banner button{padding:8px 14px;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- PWA INSTALL BANNER -->
+<div id="install-banner">
+  <p><strong style="color:var(--gold);">Install App</strong> — Add to your Home Screen for the full experience</p>
+  <button onclick="installApp()">Install</button>
+  <button onclick="document.getElementById('install-banner').classList.remove('show')" style="background:transparent;color:var(--mu);border-color:var(--br);">Later</button>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">GOLDMINE <em>QB</em></div>
+  <div class="live-pill"><div class="ldot"></div><span class="lpill-txt">LIVE</span></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab on" onclick="goTab(this,'radar')">Radar</div>
+  <div class="tab" onclick="goTab(this,'motion')">Motion</div>
+  <div class="tab" onclick="goTab(this,'ai')">AI Coach</div>
+  <div class="tab" onclick="goTab(this,'hrv')">HRV</div>
+  <div class="tab" onclick="goTab(this,'injury')">Injury AI</div>
+  <div class="tab" onclick="goTab(this,'roster')">Roster</div>
+  <div class="tab" onclick="goTab(this,'compare')">Compare</div>
+  <div class="tab" onclick="goTab(this,'recruit')">Recruit</div>
+</div>
+
+<div class="body">
+
+<!-- ═══ RADAR ═══ -->
+<div id="pg-radar" class="pg on au">
+  <div style="background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:22px 16px 18px;margin-bottom:12px;text-align:center;">
+    <div style="font-size:10px;color:var(--mu);letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:8px;">Radar Gun — Goldmine QB</div>
+    <div class="mono" id="r-mph" style="font-size:88px;color:var(--gold);line-height:1;">62</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;color:var(--mu);letter-spacing:4px;margin-bottom:14px;">MPH</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
+      <div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:18px;color:var(--gold);" id="r-peak">68</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Peak</div></div>
+      <div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:18px;color:var(--g2);" id="r-avg">61</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Avg</div></div>
+      <div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:18px;color:var(--grn);" id="r-count">0</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Throws</div></div>
+      <div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:18px;color:var(--cyn);" id="r-spin">2180</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">RPM</div></div>
+    </div>
+    <svg width="240" height="64" viewBox="0 0 240 64" style="display:block;margin:0 auto 12px;">
+      <path d="M12,58 A108,108 0 0,1 228,58" fill="none" stroke="#2A3820" stroke-width="11" stroke-linecap="round"/>
+      <path id="r-arc" d="M12,58 A108,108 0 0,1 228,58" fill="none" stroke="#D4A017" stroke-width="11" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="169"/>
+      <text x="12" y="56" font-size="9" fill="#607050" font-family="Barlow Condensed">30</text>
+      <text x="120" y="16" font-size="9" fill="#607050" font-family="Barlow Condensed" text-anchor="middle">65</text>
+      <text x="225" y="56" font-size="9" fill="#607050" font-family="Barlow Condensed" text-anchor="end">95+</text>
+    </svg>
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px;margin-bottom:14px;">
+      <span style="font-size:11px;color:var(--mu);">30</span>
+      <input type="range" id="r-slider" min="30" max="95" value="62" step="1" style="flex:1;accent-color:var(--gold);" oninput="rSet(+this.value)">
+      <span style="font-size:11px;color:var(--mu);">95</span>
+    </div>
+    <div id="r-tier" style="display:inline-block;padding:5px 18px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;background:var(--grn)22;color:var(--grn);border:1px solid var(--grn)44;margin-bottom:14px;">Strong Arm</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="gbtn" onclick="rFire()">Fire Throw</button>
+      <button class="gbtn" id="r-scan-btn" style="background:var(--c2);color:var(--gold);border:1px solid var(--g3);" onclick="rScan()">Auto Scan</button>
+    </div>
+  </div>
+  <div class="sec">Throw Type</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="r-types">
+    <button onclick="rSelType(this,'Deep Ball')" style="padding:7px 12px;border-radius:8px;border:1px solid var(--gold);background:var(--gold)22;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Deep Ball</button>
+    <button onclick="rSelType(this,'Mid Range')" style="padding:7px 12px;border-radius:8px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Mid Range</button>
+    <button onclick="rSelType(this,'Quick Out')" style="padding:7px 12px;border-radius:8px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Quick Out</button>
+    <button onclick="rSelType(this,'Slant')" style="padding:7px 12px;border-radius:8px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Slant</button>
+    <button onclick="rSelType(this,'Red Zone')" style="padding:7px 12px;border-radius:8px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Red Zone</button>
+  </div>
+  <div class="sec">Session Chart</div>
+  <div class="card"><svg id="r-chart" width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none"><text x="200" y="44" text-anchor="middle" font-size="11" fill="#2A3820" font-family="Barlow Condensed">Fire throws to see chart</text></svg></div>
+  <div class="sec">Throw Log</div>
+  <div class="card" style="padding:0;overflow:hidden;" id="r-log-wrap"><div style="padding:14px;font-size:12px;color:var(--mu);text-align:center;">No throws yet</div></div>
+</div>
+
+<!-- ═══ MOTION ═══ -->
+<div id="pg-motion" class="pg au">
+  <div class="sec">Throw Phase</div>
+  <div style="display:flex;background:var(--c1);border:1px solid var(--br);border-radius:12px;overflow:hidden;margin-bottom:12px;" id="phase-steps">
+    <div onclick="mPhase(this,0)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid var(--gold);"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--gold);">01</div><div style="font-size:8px;color:var(--tx);">Setup</div></div>
+    <div onclick="mPhase(this,1)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;border-right:1px solid var(--br);"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--mu);">02</div><div style="font-size:8px;color:var(--mu);">Wind-Up</div></div>
+    <div onclick="mPhase(this,2)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;border-right:1px solid var(--br);"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--mu);">03</div><div style="font-size:8px;color:var(--mu);">Cock</div></div>
+    <div onclick="mPhase(this,3)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;border-right:1px solid var(--br);"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--mu);">04</div><div style="font-size:8px;color:var(--mu);">Accel</div></div>
+    <div onclick="mPhase(this,4)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;border-right:1px solid var(--br);"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--mu);">05</div><div style="font-size:8px;color:var(--mu);">Release</div></div>
+    <div onclick="mPhase(this,5)" style="flex:1;padding:9px 4px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;color:var(--mu);">06</div><div style="font-size:8px;color:var(--mu);">Follow</div></div>
+  </div>
+  <div style="background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:18px;margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+      <div><div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;color:var(--tx);" id="m-title">Setup Stance</div><div style="font-size:11px;color:var(--mu);margin-top:3px;" id="m-sub">Pre-snap position and weight distribution</div></div>
+      <div style="background:var(--c2);border:1px solid var(--br);border-radius:8px;padding:4px 10px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;color:var(--gold);" id="m-phase-lbl">1/6</div>
+    </div>
+    <div style="display:flex;gap:14px;">
+      <svg id="m-skel" width="100" height="195" viewBox="0 0 100 195">
+        <circle cx="50" cy="16" r="12" fill="none" stroke="#D4A017" stroke-width="2"/>
+        <line x1="50" y1="28" x2="50" y2="40" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="50" y1="40" x2="50" y2="88" stroke="#D4A017" stroke-width="3" stroke-linecap="round"/>
+        <line x1="26" y1="48" x2="74" y2="48" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"/>
+        <line id="sk-ru" x1="74" y1="48" x2="88" y2="30" stroke="#F0C040" stroke-width="2.5" stroke-linecap="round"/>
+        <line id="sk-rl" x1="88" y1="30" x2="96" y2="14" stroke="#F0C040" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="96" cy="11" r="5" fill="#D4A017" id="sk-ball"/>
+        <line x1="26" y1="48" x2="14" y2="68" stroke="#607050" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="14" y1="68" x2="12" y2="86" stroke="#607050" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="36" y1="88" x2="64" y2="88" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="64" y1="88" x2="70" y2="132" stroke="#1E2D18" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="70" y1="132" x2="74" y2="160" stroke="#1E2D18" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="74" y1="160" x2="86" y2="165" stroke="#1E2D18" stroke-width="2" stroke-linecap="round"/>
+        <line x1="36" y1="88" x2="28" y2="132" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="28" y1="132" x2="22" y2="160" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="22" y1="160" x2="10" y2="165" stroke="#D4A017" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="74" cy="48" r="4" fill="#F0C040"/><circle cx="26" cy="48" r="4" fill="#607050"/>
+        <circle cx="88" cy="30" r="3.5" fill="#F0C040"/><circle cx="14" cy="68" r="3.5" fill="#607050"/>
+        <circle cx="64" cy="88" r="4" fill="#D4A017"/><circle cx="36" cy="88" r="4" fill="#D4A017"/>
+        <circle cx="70" cy="132" r="3" fill="#1E2D18"/><circle cx="28" cy="132" r="3" fill="#D4A017"/>
+      </svg>
+      <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+        <div style="background:var(--c2);border:1px solid var(--br);border-radius:9px;padding:9px;"><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Elbow</div><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--di);border-radius:2px;overflow:hidden;"><div id="m-elbow-bar" style="height:100%;width:72%;background:var(--gold);border-radius:2px;transition:width .6s;"></div></div><div class="mono" style="font-size:12px;color:var(--gold);" id="m-elbow">90°</div></div></div>
+        <div style="background:var(--c2);border:1px solid var(--br);border-radius:9px;padding:9px;"><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Shoulder</div><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--di);border-radius:2px;overflow:hidden;"><div id="m-shl-bar" style="height:100%;width:55%;background:var(--grn);border-radius:2px;transition:width .6s;"></div></div><div class="mono" style="font-size:12px;color:var(--grn);" id="m-shl">44°</div></div></div>
+        <div style="background:var(--c2);border:1px solid var(--br);border-radius:9px;padding:9px;"><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Hip</div><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--di);border-radius:2px;overflow:hidden;"><div id="m-hip-bar" style="height:100%;width:40%;background:var(--blu);border-radius:2px;transition:width .6s;"></div></div><div class="mono" style="font-size:12px;color:var(--blu);" id="m-hip">32°</div></div></div>
+        <div style="background:var(--c2);border:1px solid var(--br);border-radius:9px;padding:9px;"><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Wrist</div><div style="display:flex;align-items:center;gap:6px;"><div style="flex:1;height:5px;background:var(--di);border-radius:2px;overflow:hidden;"><div id="m-wrist-bar" style="height:100%;width:30%;background:var(--cyn);border-radius:2px;transition:width .6s;"></div></div><div class="mono" style="font-size:12px;color:var(--cyn);" id="m-wrist">24°</div></div></div>
+      </div>
+    </div>
+  </div>
+  <button class="gbtn" onclick="mAnalyze()">Analyze This Phase</button>
+  <div id="m-result" style="display:none;background:var(--c2);border:1px solid var(--pur);border-radius:12px;padding:14px;margin-top:10px;">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--pur);margin-bottom:7px;">AI Phase Analysis</div>
+    <div style="font-size:13px;color:var(--tx);line-height:1.55;" id="m-result-txt"></div>
+  </div>
+</div>
+
+<!-- ═══ AI COACH ═══ -->
+<div id="pg-ai" class="pg au">
+  <div style="background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:18px;margin-bottom:12px;">
+    <div style="font-size:10px;color:var(--mu);letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:5px;">GoldmineAI Pro</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;color:var(--pur);margin-bottom:4px;">AI Coaching Engine</div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:14px;">NFL-calibrated · Real-time biomechanical feedback · Goldmine Performance</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <div style="background:var(--c2);border-radius:10px;padding:12px;text-align:center;">
+        <svg width="52" height="52" viewBox="0 0 52 52" style="display:block;margin:0 auto 5px;">
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#1E2D18" stroke-width="5"/>
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#D4A017" stroke-width="5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="23" transform="rotate(-90 26 26)"/>
+          <text x="26" y="31" text-anchor="middle" font-size="13" fill="#D4A017" font-family="Share Tech Mono">83</text>
+        </svg>
+        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;">Mechanics</div>
+      </div>
+      <div style="background:var(--c2);border-radius:10px;padding:12px;text-align:center;">
+        <svg width="52" height="52" viewBox="0 0 52 52" style="display:block;margin:0 auto 5px;">
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#1E2D18" stroke-width="5"/>
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#22C95A" stroke-width="5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="35" transform="rotate(-90 26 26)"/>
+          <text x="26" y="31" text-anchor="middle" font-size="13" fill="#22C95A" font-family="Share Tech Mono">74</text>
+        </svg>
+        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;">Power</div>
+      </div>
+      <div style="background:var(--c2);border-radius:10px;padding:12px;text-align:center;">
+        <svg width="52" height="52" viewBox="0 0 52 52" style="display:block;margin:0 auto 5px;">
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#1E2D18" stroke-width="5"/>
+          <circle cx="26" cy="26" r="21" fill="none" stroke="#2E8FE8" stroke-width="5" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="26" transform="rotate(-90 26 26)"/>
+          <text x="26" y="31" text-anchor="middle" font-size="13" fill="#2E8FE8" font-family="Share Tech Mono">80</text>
+        </svg>
+        <div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;">Accuracy</div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">Coaching Insights</div>
+  <div style="background:var(--c1);border-left:3px solid var(--gold);padding:12px 14px;margin-bottom:9px;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;">Strength</div><div style="font-size:13px;color:var(--tx);line-height:1.5;">Elbow angle during acceleration is 90° — optimal. Matches Mahomes release mechanics.</div><div style="font-size:11px;color:var(--mu);margin-top:5px;">Continue resistance band work 3x/week to lock in muscle memory.</div></div>
+  <div style="background:var(--c1);border-left:3px solid var(--blu);padding:12px 14px;margin-bottom:9px;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blu);margin-bottom:5px;">Opportunity</div><div style="font-size:13px;color:var(--tx);line-height:1.5;">Hip rotation lags shoulder by 18° — limiting lower body power transfer.</div><div style="font-size:11px;color:var(--mu);margin-top:5px;">Fix: Hip separation drills. Hips should fire 20–30ms before shoulder rotation.</div></div>
+  <div style="background:var(--c1);border-left:3px solid var(--red);padding:12px 14px;margin-bottom:9px;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:5px;">Watch</div><div style="font-size:13px;color:var(--tx);line-height:1.5;">Wrist snap completing late — reducing spin rate and spiral tightness.</div><div style="font-size:11px;color:var(--mu);margin-top:5px;">Fix: Towel snap drill 50x daily. Snap must initiate before ball leaves fingertips.</div></div>
+  <div style="background:var(--c1);border-left:3px solid var(--grn);padding:12px 14px;margin-bottom:12px;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--grn);margin-bottom:5px;">Progress</div><div style="font-size:13px;color:var(--tx);line-height:1.5;">Velocity up 4.2 mph over last 3 sessions. Shoulder plane improvement confirmed.</div><div style="font-size:11px;color:var(--mu);margin-top:5px;">Next milestone: 70 mph consistent average. On track within 4 sessions.</div></div>
+</div>
+
+<!-- ═══ HRV ═══ -->
+<div id="pg-hrv" class="pg au">
+  <div style="background:#001a08;border:1px solid #004020;border-radius:16px;padding:18px;margin-bottom:12px;text-align:center;">
+    <div style="font-size:10px;color:#005030;letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:6px;">WHOOP-Grade · Daily Readiness</div>
+    <svg width="160" height="160" viewBox="0 0 160 160" style="display:block;margin:0 auto 10px;">
+      <circle cx="80" cy="80" r="68" fill="none" stroke="#001a08" stroke-width="12"/>
+      <circle cx="80" cy="80" r="68" fill="none" stroke="#22C95A" stroke-width="12" stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="107" transform="rotate(-90 80 80)" id="hrv-arc"/>
+      <text x="80" y="75" text-anchor="middle" font-size="34" fill="#22C95A" font-family="Share Tech Mono" id="hrv-score">75</text>
+      <text x="80" y="93" text-anchor="middle" font-size="10" fill="#005030" font-family="Barlow Condensed" font-weight="700" letter-spacing="2">READINESS</text>
+    </svg>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:var(--grn);margin-bottom:4px;" id="hrv-status">Good — Train Hard</div>
+    <div style="font-size:12px;color:var(--mu);">HRV: <span id="hrv-val" style="color:var(--grn);">58ms</span> · Baseline: 62ms · Sleep: <span id="hrv-sleep">82%</span></div>
+  </div>
+  <div class="sec">Athlete Readiness Board</div>
+  <div class="card" id="hrv-board"></div>
+  <button class="gbtn" onclick="refreshHRV(this)" style="margin-top:4px;">Sync Wearable Data</button>
+</div>
+
+<!-- ═══ INJURY AI ═══ -->
+<div id="pg-injury" class="pg au">
+  <div style="background:#1a0500;border:1px solid #400a00;border-radius:16px;padding:18px;margin-bottom:12px;text-align:center;">
+    <div style="font-size:10px;color:#5a1000;letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:6px;">Zone7-Grade · ACWR Model</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;color:var(--org);margin-bottom:8px;">Injury Prediction AI</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <div style="background:#100300;border:1px solid #280800;border-radius:10px;padding:10px;"><div class="mono" style="font-size:20px;color:var(--org);" id="acwr-ratio">1.28</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">ACWR</div></div>
+      <div style="background:#100300;border:1px solid #280800;border-radius:10px;padding:10px;"><div class="mono" style="font-size:20px;color:var(--gold);" id="acwr-acute">142</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Acute 7d</div></div>
+      <div style="background:#100300;border:1px solid #280800;border-radius:10px;padding:10px;"><div class="mono" style="font-size:20px;color:var(--grn);" id="acwr-chronic">111</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Chronic 28d</div></div>
+    </div>
+  </div>
+  <div class="sec">Team Risk Board</div>
+  <div class="card" id="injury-board"></div>
+  <button class="gbtn" onclick="recalcInjury(this)" style="margin-top:4px;">Recalculate All Athletes</button>
+</div>
+
+<!-- ═══ ROSTER ═══ -->
+<div id="pg-roster" class="pg au">
+  <div style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;flex-wrap:wrap;" id="roster-chips"></div>
+  <div id="roster-body"></div>
+</div>
+
+<!-- ═══ COMPARE ═══ -->
+<div id="pg-compare" class="pg au">
+  <div class="sec">Select Two QBs</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+    <div>
+      <div style="font-size:9px;color:var(--blu);letter-spacing:2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:6px;">QB 1 — Blue</div>
+      <select id="cmp1" onchange="renderCmp()" style="width:100%;background:var(--c2);border:1px solid var(--blu);border-radius:10px;padding:10px;color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;outline:none;"></select>
+    </div>
+    <div>
+      <div style="font-size:9px;color:var(--gold);letter-spacing:2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:6px;">QB 2 — Gold</div>
+      <select id="cmp2" onchange="renderCmp()" style="width:100%;background:var(--c2);border:1px solid var(--gold);border-radius:10px;padding:10px;color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;outline:none;"></select>
+    </div>
+  </div>
+  <div style="background:var(--c2);border:1px solid var(--br);border-radius:14px;padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="text-align:center;flex:1;"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:var(--blu);" id="cmp-n1">—</div><div style="font-size:11px;color:var(--mu);margin-top:2px;" id="cmp-s1">—</div></div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:12px;color:var(--di);letter-spacing:2px;">VS</div>
+    <div style="text-align:center;flex:1;"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:var(--gold);" id="cmp-n2">—</div><div style="font-size:11px;color:var(--mu);margin-top:2px;" id="cmp-s2">—</div></div>
+  </div>
+  <div class="sec">Head-to-Head Stats</div>
+  <div class="card" id="cmp-stats" style="padding:10px 14px;"></div>
+  <div class="sec" style="margin-top:12px;">Skill Radar</div>
+  <div class="card" style="padding:14px;text-align:center;"><svg id="cmp-radar" width="260" height="260" viewBox="0 0 260 260" style="display:block;margin:0 auto;overflow:visible;"></svg></div>
+  <div class="sec" style="margin-top:4px;">AI Edge Analysis</div>
+  <div id="cmp-edge"></div>
+</div>
+
+<!-- ═══ RECRUIT ═══ -->
+<div id="pg-recruit" class="pg au">
+  <div style="background:#100a00;border:1px solid #282000;border-radius:16px;padding:18px;margin-bottom:12px;text-align:center;">
+    <div style="font-size:10px;color:#504000;letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:4px;">College Recruitment Profile</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:#E8C010;margin-bottom:4px;">Goldmine Performance</div>
+    <div style="font-size:12px;color:var(--mu);">141 Prospector Dr · Villa Rica, GA · goldmineperformance.com</div>
+  </div>
+  <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;" id="rec-chips"></div>
+  <div id="rec-body"></div>
+  <div class="card" style="display:flex;gap:12px;align-items:center;margin-top:4px;">
+    <div style="flex:1;background:var(--c2);border-radius:8px;padding:10px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#E8C010;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;" id="rec-url">goldmineperformance.com/athlete/jordan-m</div>
+    <button onclick="copyURL()" style="padding:9px 14px;border-radius:9px;border:1px solid var(--br);background:transparent;color:var(--mu);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;" id="copy-btn">Copy</button>
+  </div>
+  <button class="gbtn" style="background:#E8C010;color:#000;margin-top:8px;" onclick="genPDF(this)">Generate College Coach PDF</button>
+</div>
+
+</div><!-- /body -->
+
+<script>
+// ═══════════════════════════════
+// QUARTERBACK DATA
+// ═══════════════════════════════
+const QBS=[
+  {n:'Jordan M.',pos:'QB',age:16,vel:62,peak:68,mech:83,pwr:74,acc:80,iq:77,foot:71,arm:79,risk:28,rC:'#22C95A',rL:'Low',sessions:8,throws:24,gpa:3.4,school:'Villa Rica HS',hrv:75,hrvC:'#22C95A',hrvS:'Good'},
+  {n:'Tyler R.',pos:'QB',age:17,vel:68,peak:72,mech:88,pwr:82,acc:84,iq:85,foot:80,arm:88,risk:19,rC:'#22C95A',rL:'Low',sessions:12,throws:18,gpa:3.8,school:'Carrollton HS',hrv:92,hrvC:'#F0C040',hrvS:'Peak'},
+  {n:'Marcus B.',pos:'QB',age:15,vel:51,peak:59,mech:68,pwr:58,acc:65,iq:62,foot:55,arm:60,risk:67,rC:'#F04040',rL:'HIGH',sessions:5,throws:31,gpa:3.1,school:'Temple HS',hrv:31,hrvC:'#F04040',hrvS:'Rest Day'},
+  {n:'Cole W.',pos:'QB',age:17,vel:76,peak:81,mech:92,pwr:90,acc:88,iq:91,foot:89,arm:94,risk:12,rC:'#22C95A',rL:'Very Low',sessions:20,throws:15,gpa:3.9,school:'Bremen HS',hrv:88,hrvC:'#22C95A',hrvS:'Excellent'},
+];
+
+// ═══ RADAR LOGIC ═══
+let rVel=62,rPeak=68,rThrows=0,rVels=[],rType='Deep Ball',rScanIv=null,rLog=[];
+
+function rSet(v){
+  rVel=v;
+  document.getElementById('r-mph').textContent=v;
+  const pct=(v-30)/65,tot=339,off=tot-(pct*tot);
+  document.getElementById('r-arc').setAttribute('stroke-dashoffset',Math.round(off));
+  const c=v>=75?'#D4A017':v>=62?'#22C95A':v>=50?'#2E8FE8':'#607050';
+  document.getElementById('r-arc').setAttribute('stroke',c);
+  const tier=v>=75?'Elite Arm':v>=62?'Strong Arm':v>=50?'Developing':'Build Phase';
+  const td=document.getElementById('r-tier');
+  td.textContent=tier;td.style.color=c;td.style.borderColor=c+'44';td.style.background=c+'22';
+}
+
+function rFire(){
+  const v=Math.max(30,Math.min(95,rVel+Math.floor(Math.random()*5)-2));
+  rVels.push(v);rThrows++;
+  if(v>rPeak)rPeak=v;
+  const avg=Math.round(rVels.reduce((a,b)=>a+b,0)/rVels.length);
+  document.getElementById('r-mph').textContent=v;
+  document.getElementById('r-peak').textContent=rPeak;
+  document.getElementById('r-avg').textContent=avg;
+  document.getElementById('r-count').textContent=rThrows;
+  document.getElementById('r-spin').textContent=Math.round(2000+v*8+Math.random()*200);
+  document.getElementById('r-slider').value=v;
+  rSet(v);
+  const grade=v>=75?'Elite':v>=62?'Strong':v>=50?'Average':'Develop';
+  const gc=v>=75?'var(--gold)':v>=62?'var(--grn)':v>=50?'var(--blu)':'var(--mu)';
+  rLog.unshift({n:rThrows,v,type:rType,grade,gc});
+  drawRChart();renderRLog();
+}
+
+function rScan(){
+  if(rScanIv){clearInterval(rScanIv);rScanIv=null;document.getElementById('r-scan-btn').textContent='Auto Scan';return;}
+  document.getElementById('r-scan-btn').textContent='Stop';
+  let n=0;
+  rScanIv=setInterval(()=>{rFire();n++;if(n>=10){clearInterval(rScanIv);rScanIv=null;document.getElementById('r-scan-btn').textContent='Auto Scan';}},360);
+}
+
+function rSelType(el,t){
+  rType=t;
+  document.querySelectorAll('#r-types button').forEach(b=>{b.style.background='transparent';b.style.color='var(--mu)';b.style.borderColor='var(--br)';});
+  el.style.background='var(--gold)22';el.style.color='var(--gold)';el.style.borderColor='var(--gold)';
+}
+
+function renderRLog(){
+  if(!rLog.length)return;
+  document.getElementById('r-log-wrap').innerHTML=`
+    <div style="display:grid;grid-template-columns:40px 1fr 1fr 70px;padding:9px 14px;background:var(--c2);border-bottom:1px solid var(--br);">
+      ${['#','MPH','Type','Grade'].map(h=>`<span style="font-size:9px;color:var(--mu);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;">${h}</span>`).join('')}
+    </div>
+    ${rLog.slice(0,8).map(r=>`
+      <div style="display:grid;grid-template-columns:40px 1fr 1fr 70px;padding:10px 14px;border-bottom:1px solid var(--br);">
+        <span style="font-size:11px;color:var(--mu);">${r.n}</span>
+        <span class="mono" style="font-size:14px;color:var(--gold);">${r.v}</span>
+        <span style="font-size:12px;color:var(--tx);">${r.type}</span>
+        <span class="pill" style="background:${r.gc}22;color:${r.gc};border:1px solid ${r.gc}44;">${r.grade}</span>
+      </div>`).join('')}`;
+}
+
+function drawRChart(){
+  if(rVels.length<2)return;
+  const svg=document.getElementById('r-chart');
+  const W=400,H=80,p=10;
+  const mn=Math.min(...rVels)-5,mx=Math.max(...rVels)+5;
+  const pts=rVels.map((v,i)=>{
+    const x=p+(i/(rVels.length-1))*(W-2*p);
+    const y=H-p-((v-mn)/(mx-mn))*(H-2*p);
+    return[x.toFixed(1),y.toFixed(1)];
+  });
+  const avg=Math.round(rVels.reduce((a,b)=>a+b,0)/rVels.length);
+  const avgY=(H-p-((avg-mn)/(mx-mn))*(H-2*p)).toFixed(1);
+  const area='M'+pts[0][0]+','+(H-p)+' '+pts.map(p=>`L${p[0]},${p[1]}`).join(' ')+` L${pts[pts.length-1][0]},${H-p} Z`;
+  svg.innerHTML=`<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4A017" stop-opacity=".2"/><stop offset="100%" stop-color="#D4A017" stop-opacity="0"/></linearGradient></defs>
+  <path d="${area}" fill="url(#rg)"/>
+  <line x1="${p}" y1="${avgY}" x2="${W-p}" y2="${avgY}" stroke="#2E8FE8" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+  <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?5:3}" fill="${i===pts.length-1?'#F0C040':'#D4A017'}" stroke="${i===pts.length-1?'#000':'none'}" stroke-width="2"/>`).join('')}
+  <text x="${W-p}" y="${parseFloat(avgY)-4}" font-size="9" fill="#2E8FE8" text-anchor="end" font-family="Barlow Condensed">AVG ${avg}</text>`;
+}
+
+// ═══ MOTION LOGIC ═══
+const PHASES=[
+  {t:'Setup Stance',s:'Pre-snap position and weight distribution',e:90,sh:44,h:32,w:24,ep:72,sp:55,hp:40,wp:30,note:'Weight centered. Stance width optimal. Eyes downfield — good.'},
+  {t:'Wind-Up',s:'Initiating throwing motion and stride',e:110,sh:62,h:45,w:18,ep:88,sp:78,hp:56,wp:23,note:'Left foot stepping well. Hip-shoulder separation beginning.'},
+  {t:'Arm Cocking',s:'Maximum external shoulder rotation',e:95,sh:88,h:70,w:15,ep:76,sp:100,hp:88,wp:19,note:'Max external rotation at 88° — elite range. Consistent.'},
+  {t:'Acceleration',s:'Shoulder rotation and elbow extension',e:76,sh:120,h:115,w:35,ep:61,sp:100,hp:100,wp:44,note:'Hip firing first — strong kinetic chain. Elbow in slot.'},
+  {t:'Ball Release',s:'Maximum velocity transfer at fingertips',e:25,sh:145,h:138,w:68,ep:20,sp:100,hp:100,wp:85,note:'Release 2" behind optimal. Adjust forward for +2-4 mph.'},
+  {t:'Follow-Through',s:'Deceleration and arm protection',e:40,sh:105,h:160,w:45,ep:32,sp:100,hp:100,wp:56,note:'Follow-through cutting short at torso. Extend to opposite hip.'},
+];
+
+function mPhase(el,idx){
+  document.querySelectorAll('#phase-steps div').forEach((s,i)=>{
+    s.style.borderBottom=i===idx?'2px solid var(--gold)':'2px solid transparent';
+    s.querySelectorAll('div').forEach((d,j)=>{d.style.color=i===idx?(j===0?'var(--gold)':'var(--tx)'):'var(--mu)';});
+  });
+  const p=PHASES[idx];
+  document.getElementById('m-title').textContent=p.t;
+  document.getElementById('m-sub').textContent=p.s;
+  document.getElementById('m-phase-lbl').textContent=(idx+1)+'/6';
+  document.getElementById('m-elbow-bar').style.width=p.ep+'%';document.getElementById('m-elbow').textContent=p.e+'°';
+  document.getElementById('m-shl-bar').style.width=p.sp+'%';document.getElementById('m-shl').textContent=p.sh+'°';
+  document.getElementById('m-hip-bar').style.width=p.hp+'%';document.getElementById('m-hip').textContent=p.h+'°';
+  document.getElementById('m-wrist-bar').style.width=p.wp+'%';document.getElementById('m-wrist').textContent=p.w+'°';
+  document.getElementById('m-result').style.display='none';
+}
+
+function mAnalyze(){
+  const active=document.querySelector('#phase-steps div[style*="var(--gold)"]');
+  const idx=active?Array.from(document.querySelectorAll('#phase-steps div')).indexOf(active):0;
+  const p=PHASES[Math.min(idx,PHASES.length-1)];
+  document.getElementById('m-result').style.display='block';
+  document.getElementById('m-result-txt').textContent='Analyzing...';
+  setTimeout(()=>document.getElementById('m-result-txt').textContent=p.note,700);
+}
+
+// ═══ HRV LOGIC ═══
+function buildHRVBoard(){
+  document.getElementById('hrv-board').innerHTML=QBS.map(q=>`
+    <div class="row">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--c2);border:2px solid ${q.hrvC};display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;color:${q.hrvC};flex-shrink:0;">${q.n.split(' ').map(w=>w[0]).join('')}</div>
+      <div style="flex:1;"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;color:var(--tx);">${q.n}</div><div style="font-size:11px;color:var(--mu);margin-top:2px;">${q.hrvS} · HRV score: ${q.hrv}</div></div>
+      <div style="text-align:right;"><div class="mono" style="font-size:18px;color:${q.hrvC};">${q.hrv}</div></div>
+    </div>`).join('');
+}
+
+function refreshHRV(btn){
+  btn.textContent='Syncing...';
+  setTimeout(()=>{
+    QBS.forEach(q=>{q.hrv=Math.max(20,Math.min(100,q.hrv+Math.round((Math.random()*10)-5)));});
+    buildHRVBoard();btn.textContent='Sync Wearable Data';
+  },1200);
+}
+
+// ═══ INJURY AI ═══
+function buildInjuryBoard(){
+  const ratio=(r)=>r>1.8?'#F04040':r>1.5?'#F08020':r>1.3?'#E8C010':'#22C95A';
+  document.getElementById('injury-board').innerHTML=QBS.map(q=>{
+    const acute=Math.round(q.throws*4.6);
+    const chronic=Math.round(acute/(0.8+Math.random()*0.8));
+    const r=(acute/chronic).toFixed(2);
+    return `<div class="row">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--c2);border:2px solid ${ratio(r)};display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;color:${ratio(r)};flex-shrink:0;">${q.n.split(' ').map(w=>w[0]).join('')}</div>
+      <div style="flex:1;"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;color:var(--tx);">${q.n}</div><div style="font-size:11px;color:var(--mu);margin-top:2px;">Acute: ${acute} · Chronic: ${chronic}</div></div>
+      <div style="text-align:right;"><div class="mono" style="font-size:18px;color:${ratio(r)};">${r}</div><div style="font-size:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${ratio(r)};">${parseFloat(r)>1.8?'DANGER':parseFloat(r)>1.5?'HIGH':parseFloat(r)>1.3?'CAUTION':'SAFE'}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function recalcInjury(btn){
+  btn.textContent='Recalculating...';
+  setTimeout(()=>{buildInjuryBoard();btn.textContent='Recalculate All Athletes';},1000);
+}
+
+// ═══ ROSTER ═══
+function buildRoster(){
+  const el=document.getElementById('roster-chips');
+  if(el.children.length)return;
+  QBS.forEach((q,i)=>{
+    const chip=document.createElement('div');
+    chip.style.cssText='padding:7px 14px;border-radius:20px;border:1px solid '+(i===0?'var(--gold)':'var(--br)')+';background:'+(i===0?'var(--gold)':'var(--c1)')+';color:'+(i===0?'#000':'var(--mu)')+';font-family:\'Barlow Condensed\',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;white-space:nowrap;';
+    chip.textContent=q.n.split(' ')[0];
+    chip.onclick=()=>{
+      document.querySelectorAll('#roster-chips > div').forEach(c=>{c.style.background='var(--c1)';c.style.color='var(--mu)';c.style.borderColor='var(--br)';});
+      chip.style.background='var(--gold)';chip.style.color='#000';chip.style.borderColor='var(--gold)';
+      renderRosterProfile(i);
+    };
+    el.appendChild(chip);
+  });
+  renderRosterProfile(0);
+}
+
+function renderRosterProfile(idx){
+  const q=QBS[idx];
+  const gc=v=>v>=85?'var(--grn)':v>=75?'var(--gold)':v>=65?'var(--org)':'var(--red)';
+  const gs=v=>v>=85?'A+':v>=80?'A':v>=75?'A-':v>=70?'B+':v>=65?'B':'C+';
+  document.getElementById('roster-body').innerHTML=`
+    <div style="background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:var(--c2);border:2px solid ${q.rC};display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:${q.rC};">${q.n.split(' ').map(w=>w[0]).join('')}</div>
+        <div style="flex:1;"><div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:var(--tx);">${q.n}</div><div style="font-size:12px;color:var(--mu);margin-top:2px;">${q.pos} · Age ${q.age} · ${q.school} · GPA ${q.gpa}</div></div>
+        <div class="pill" style="background:${q.rC}22;color:${q.rC};border:1px solid ${q.rC}44;">${q.rL} Risk</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        ${[['Peak MPH',q.peak,'var(--gold)'],['Sessions',q.sessions,'var(--blu)'],['Throws',q.throws,'var(--grn)']].map(([l,v,c])=>`<div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:20px;color:${c};">${v}</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">${l}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="sec">Performance Grades</div>
+    <div class="card">
+      ${[['Mechanics',q.mech],['Power',q.pwr],['Accuracy',q.acc],['Football IQ',q.iq],['Footwork',q.foot],['Arm Strength',q.arm]].map(([l,v])=>`
+        <div class="row"><div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--mu);">${l}</div>
+          <div style="flex:1;height:5px;background:var(--di);border-radius:3px;margin:0 12px;align-self:center;overflow:hidden;"><div style="height:100%;width:${v}%;background:${gc(v)};border-radius:3px;"></div></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:${gc(v)};min-width:28px;text-align:right;">${gs(v)}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══ COMPARE ═══
+function buildCmp(){
+  const s1=document.getElementById('cmp1'),s2=document.getElementById('cmp2');
+  if(s1.children.length)return;
+  QBS.forEach((q,i)=>{[s1,s2].forEach(s=>{const o=document.createElement('option');o.value=i;o.textContent=q.n;s.appendChild(o);});});
+  s2.value=1;renderCmp();
+}
+
+function renderCmp(){
+  const i1=+document.getElementById('cmp1').value,i2=+document.getElementById('cmp2').value;
+  const q1=QBS[i1],q2=QBS[i2];
+  document.getElementById('cmp-n1').textContent=q1.n;document.getElementById('cmp-s1').textContent=q1.vel+' mph avg';
+  document.getElementById('cmp-n2').textContent=q2.n;document.getElementById('cmp-s2').textContent=q2.vel+' mph avg';
+  const stats=[['Velocity',q1.vel,q2.vel,' mph'],['Peak',q1.peak,q2.peak,' mph'],['Mechanics',q1.mech,q2.mech,''],['Accuracy',q1.acc,q2.acc,''],['IQ',q1.iq,q2.iq,''],['Arm',q1.arm,q2.arm,''],['Risk',q1.risk,q2.risk,' pts',true]];
+  document.getElementById('cmp-stats').innerHTML=stats.map(([l,v1,v2,u,lw])=>{
+    const w=lw?(v1<v2?1:v2<v1?2:0):(v1>v2?1:v2>v1?2:0);
+    return `<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--br);">
+      <div style="text-align:right;" class="mono" style="font-size:14px;color:${w===1?'var(--blu)':'var(--mu)'};">${v1}${u||''}</div>
+      <div style="font-size:9px;color:var(--di);text-align:center;letter-spacing:.5px;min-width:76px;font-family:'Barlow Condensed',sans-serif;">${l}</div>
+      <div class="mono" style="font-size:14px;color:${w===2?'var(--gold)':'var(--mu)'};">${v2}${u||''}</div>
+    </div>`;
+  }).join('');
+  drawCmpRadar(q1,q2);
+  const edges=[];
+  if(q1.vel>q2.vel)edges.push({n:q1.n,e:'Velocity',d:`+${q1.vel-q2.vel} mph avg`,gold:false});else if(q2.vel>q1.vel)edges.push({n:q2.n,e:'Velocity',d:`+${q2.vel-q1.vel} mph avg`,gold:true});
+  if(q1.mech>q2.mech)edges.push({n:q1.n,e:'Mechanics',d:`+${q1.mech-q2.mech} pts`,gold:false});else if(q2.mech>q1.mech)edges.push({n:q2.n,e:'Mechanics',d:`+${q2.mech-q1.mech} pts`,gold:true});
+  if(q1.iq>q2.iq)edges.push({n:q1.n,e:'Football IQ',d:`+${q1.iq-q2.iq} pts`,gold:false});else if(q2.iq>q1.iq)edges.push({n:q2.n,e:'Football IQ',d:`+${q2.iq-q1.iq} pts`,gold:true});
+  document.getElementById('cmp-edge').innerHTML=edges.map(e=>`
+    <div style="background:var(--c1);border-left:3px solid ${e.gold?'var(--gold)':'var(--blu)'};padding:11px 14px;margin-bottom:8px;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;color:${e.gold?'var(--gold)':'var(--blu)'};margin-bottom:3px;">${e.n}: ${e.e}</div>
+      <div style="font-size:12px;color:var(--mu);">${e.d}</div>
+    </div>`).join('')||'<div class="card"><div style="font-size:13px;color:var(--mu);">QBs are evenly matched.</div></div>';
+}
+
+function drawCmpRadar(q1,q2){
+  const svg=document.getElementById('cmp-radar');
+  const cx=130,cy=130,r=90;
+  const axes=['Velocity','Mechanics','Power','Acc','IQ','Arm'],keys=['vel','mech','pwr','acc','iq','arm'],maxV=[95,100,100,100,100,100];
+  const n=axes.length;
+  let web='',grid='',lbls='',p1=[],p2=[];
+  for(let i=0;i<n;i++){
+    const a=(i/n)*2*Math.PI-Math.PI/2;
+    const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+    web+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1E2D18" stroke-width="1"/>`;
+    const lx=cx+(r+16)*Math.cos(a),ly=cy+(r+16)*Math.sin(a);
+    lbls+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#607050" font-family="Barlow Condensed">${axes[i]}</text>`;
+    const v1=(q1[keys[i]]||0)/maxV[i],v2=(q2[keys[i]]||0)/maxV[i];
+    p1.push([cx+r*v1*Math.cos(a),cy+r*v1*Math.sin(a)]);
+    p2.push([cx+r*v2*Math.cos(a),cy+r*v2*Math.sin(a)]);
+  }
+  for(let g=1;g<=4;g++){const gr=r*g/4;let d='';for(let i=0;i<=n;i++){const a=(i/n)*2*Math.PI-Math.PI/2;d+=(i===0?'M':'L')+`${(cx+gr*Math.cos(a)).toFixed(1)},${(cy+gr*Math.sin(a)).toFixed(1)}`;}grid+=`<path d="${d}Z" fill="none" stroke="#192212" stroke-width="1"/>`;}
+  const poly=(pts,c,o)=>{const d=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'Z';return `<path d="${d}" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="2"/>`;};
+  const dots=(pts,c)=>pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${c}" stroke="#060810" stroke-width="1.5"/>`).join('');
+  svg.innerHTML=grid+web+lbls+poly(p1,'#2E8FE8',.15)+poly(p2,'#D4A017',.15)+dots(p1,'#2E8FE8')+dots(p2,'#D4A017');
+}
+
+// ═══ RECRUIT ═══
+function buildRecruit(){
+  const el=document.getElementById('rec-chips');
+  if(el.children.length)return;
+  QBS.forEach((q,i)=>{
+    const chip=document.createElement('button');
+    chip.style.cssText='padding:7px 14px;border-radius:20px;border:1px solid '+(i===0?'#E8C010':'var(--br)')+';background:'+(i===0?'#E8C01022':'transparent')+';color:'+(i===0?'#E8C010':'var(--mu)')+';font-family:\'Barlow Condensed\',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;';
+    chip.textContent=q.n.split(' ')[0];
+    chip.onclick=()=>{
+      document.querySelectorAll('#rec-chips button').forEach(c=>{c.style.background='transparent';c.style.color='var(--mu)';c.style.borderColor='var(--br)';});
+      chip.style.background='#E8C01022';chip.style.color='#E8C010';chip.style.borderColor='#E8C010';
+      renderRecProfile(i);
+    };
+    el.appendChild(chip);
+  });
+  renderRecProfile(0);
+}
+
+function renderRecProfile(idx){
+  const q=QBS[idx];
+  document.getElementById('rec-url').textContent='goldmineperformance.com/athlete/'+q.n.toLowerCase().replace(' ','-');
+  document.getElementById('rec-body').innerHTML=`
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#1a1200;border:2px solid #E8C010;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#E8C010;">${q.n.split(' ').map(w=>w[0]).join('')}</div>
+        <div><div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:var(--tx);">${q.n}</div><div style="font-size:12px;color:var(--mu);margin-top:2px;">${q.pos} · Age ${q.age} · ${q.school} · GPA ${q.gpa}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${[['Peak Velocity',q.peak+' mph','var(--org)'],['Vertical Jump','36"','var(--pur)'],['40-Yd Dash','4.62s','var(--grn)'],['Mechanics',q.mech+'/100','var(--gold)']].map(([l,v,c])=>`
+          <div style="background:var(--c2);border-radius:10px;padding:10px;text-align:center;"><div class="mono" style="font-size:18px;color:${c};">${v}</div><div style="font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">${l}</div></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function copyURL(){
+  const url='https://'+document.getElementById('rec-url').textContent;
+  navigator.clipboard?.writeText(url).catch(()=>{});
+  const btn=document.getElementById('copy-btn');btn.textContent='Copied!';
+  setTimeout(()=>btn.textContent='Copy',2000);
+}
+
+function genPDF(btn){
+  btn.textContent='Generating...';
+  setTimeout(()=>btn.textContent='Generate College Coach PDF',2000);
+}
+
+// ═══ TAB SWITCH ═══
+function goTab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(id==='roster')buildRoster();
+  if(id==='compare')buildCmp();
+  if(id==='recruit')buildRecruit();
+  if(id==='hrv')buildHRVBoard();
+  if(id==='injury')buildInjuryBoard();
+  window.scrollTo(0,0);
+}
+
+// ═══ PWA INSTALL ═══
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+function installApp(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.then(()=>{deferredPrompt=null;document.getElementById('install-banner').classList.remove('show');});}
+}
+window.addEventListener('appinstalled',()=>document.getElementById('install-banner').classList.remove('show'));
+
+// ═══ SERVICE WORKER REGISTRATION ═══
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+
+// ═══ INIT ═══
+rSet(62);
+</script>
+
+<!-- PWA MANIFEST (inline) -->
+<script>
+const manifestData={name:'Goldmine QB',short_name:'Goldmine QB',description:'Goldmine Performance QB Training App',start_url:'/',display:'standalone',background_color:'#06080A',theme_color:'#D4A017',orientation:'portrait',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="%23D4A017"/><text x="96" y="130" text-anchor="middle" font-size="100" fill="%23000" font-family="serif" font-weight="bold">QB</text></svg>',sizes:'192x192',type:'image/svg+xml'},{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="%23D4A017"/><text x="256" y="340" text-anchor="middle" font-size="260" fill="%23000" font-family="serif" font-weight="bold">QB</text></svg>',sizes:'512x512',type:'image/svg+xml'}]};
+const blob=new Blob([JSON.stringify(manifestData)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const link=document.createElement('link');link.rel='manifest';link.href=url;
+document.head.appendChild(link);
+</script>
+
+</body>
+</html>
